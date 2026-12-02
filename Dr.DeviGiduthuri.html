@@ -96,6 +96,36 @@
   .award b{display:block;font-family:"Cormorant Garamond",serif;font-size:1.3rem;margin:10px 0 4px}
   .award small{color:var(--muted)}
 
+  /* Award video card + pop-up player */
+  .award-video{font:inherit;color:inherit;width:100%;cursor:pointer;background:linear-gradient(160deg,#fff,var(--blush));border:1.5px solid #9cc4f7;display:flex;flex-direction:column;align-items:center}
+  .award-video:focus-visible{outline:3px solid rgba(30,111,217,.35);outline-offset:3px}
+  .award-video .watch{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px;border-radius:999px;background:var(--rose);color:#fff;font-size:.82rem;font-weight:500}
+  .award-video .play-dot{width:20px;height:20px;border-radius:50%;background:#fff;color:var(--rose);display:grid;place-items:center;font-size:.6rem;padding-left:2px}
+  .award-video:hover .watch{background:var(--rose-dark)}
+  .video-modal{position:fixed;inset:0;z-index:100;background:rgba(6,20,40,.85);display:grid;place-items:center;padding:16px}
+  .video-modal[hidden]{display:none}
+  .video-box{position:relative;width:min(960px,100%)}
+  /* width is capped by screen height so the 16:9 shape never gets squashed */
+  .video-frame{aspect-ratio:16/9;width:min(100%,calc((100vh - 150px) * 16 / 9));width:min(100%,calc((100dvh - 150px) * 16 / 9));margin-inline:auto;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+  .video-frame.vertical{aspect-ratio:9/16;width:auto;height:min(80vh,720px);margin-inline:auto}
+  .video-frame iframe,.video-frame video{width:100%;height:100%;border:0;display:block}
+  .video-frame .video-missing{height:100%;display:grid;place-items:center;text-align:center;padding:24px;color:#c3d3ea;font-size:.95rem}
+  .video-caption{color:#c3d3ea;text-align:center;font-size:.9rem;margin-top:12px}
+  .video-close{position:absolute;top:-52px;right:0;width:44px;height:44px;border-radius:50%;border:none;background:#fff;color:var(--ink);font-size:1.1rem;cursor:pointer}
+  .video-close:hover{background:var(--blush)}
+  body.no-scroll{overflow:hidden}
+  @media (max-width:640px){
+    .video-modal{padding:12px}
+    .video-frame{border-radius:10px}
+    .video-frame.vertical{height:min(72vh,640px)}
+  }
+  @media (max-height:500px) and (orientation:landscape){
+    .video-box{width:min(960px,calc((100vh - 32px) * 16 / 9))}
+    .video-frame{width:min(100%,calc((100vh - 32px) * 16 / 9));width:min(100%,calc((100dvh - 32px) * 16 / 9))}
+    .video-close{top:8px;right:8px;z-index:1}
+    .video-caption{display:none}
+  }
+
   /* FAQ */
   .faq{background:var(--cream)}
   .faq-wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px}
@@ -236,8 +266,25 @@
 
   /* ===== Responsive: large desktop → small phones ===== */
   img,svg{max-width:100%;height:auto}
-  html,body{overflow-x:hidden}
-  input,select,textarea{font-size:16px} /* prevents iOS zoom on focus */
+  /* "clip" stops sideways scrolling without breaking the sticky header (overflow:hidden on body does) */
+  html,body{overflow-x:clip}
+  @supports not (overflow:clip){html{overflow-x:hidden}}
+  input,select,textarea{font-size:16px;min-width:0;max-width:100%} /* 16px prevents iOS zoom on focus */
+  input[type="date"]{-webkit-appearance:none;appearance:none;min-height:50px;display:block}
+  form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  form>div{min-width:0}
+  nav{gap:20px}
+  .logo{flex-shrink:0}
+  /* Anchor links land below the sticky header instead of under it */
+  section[id]{scroll-margin-top:76px}
+  h1,h2,h3,h4,p,summary{overflow-wrap:break-word}
+  .about-grid>*,.faq-wrap>*,.appt-grid>*,.hero-grid>*{min-width:0}
+
+  /* Touch screens: no "stuck" hover lifts after tapping */
+  @media (hover:none){
+    .card:hover,.step:hover,.qual:hover,.award:hover,.review:hover,.btn-primary:hover{transform:none}
+    .portrait{transform:none!important}
+  }
 
   /* Large screens */
   @media (min-width:1600px){
@@ -248,9 +295,9 @@
   /* Laptops / small desktops */
   @media (max-width:1200px){
     .hero-grid{gap:36px}
-    .nav-links{gap:22px}
-    .logo{font-size:2.1rem}
-    .nav-cta{padding:12px 20px}
+    .nav-links{gap:18px;font-size:.88rem}
+    .logo{font-size:1.9rem}
+    .nav-cta{padding:12px 18px;font-size:.88rem;white-space:nowrap}
   }
 
   /* Tablets landscape + mobile menu */
@@ -266,8 +313,10 @@
     .nav-links{position:absolute;top:76px;left:0;right:0;flex-direction:column;gap:0;
       background:#fff;border-bottom:1px solid var(--line);box-shadow:0 12px 24px -12px rgba(15,76,156,.25);
       max-height:0;overflow:hidden;transition:max-height .35s ease}
-    .nav-links.open{max-height:480px}
+    .nav-links.open{max-height:min(480px,calc(100vh - 76px));overflow-y:auto}
     .nav-links li a{display:block;padding:14px 4%;border-top:1px solid var(--line)}
+    .nav-links a::after{display:none}
+    .menu-btn{min-width:44px;min-height:44px}
   }
 
   /* Tablets portrait */
@@ -275,7 +324,7 @@
     .hero{padding:44px 0 56px}
     .hero-grid,.about-grid,.faq-wrap,.appt-grid{grid-template-columns:1fr}
     .hero-grid > div:first-child{text-align:center}
-    .hero p,.lead{margin-inline:auto}
+    .hero p{margin-inline:auto}
     .hero-actions,.hero-stats{justify-content:center}
     .portrait-wrap{max-width:360px;width:100%;margin:12px auto 0}
     .badge.b1{left:4%}.badge.b2{right:4%}
@@ -289,7 +338,14 @@
     section{padding:44px 0}
     nav{height:66px}
     .nav-links{top:66px}
+    .nav-links.open{max-height:min(480px,calc(100vh - 66px))}
+    section[id]{scroll-margin-top:66px}
     .logo{font-size:1.6rem}
+    .hero h1{font-size:clamp(2.1rem,8.5vw,2.8rem)}
+    .hero p{font-size:1rem}
+    .section-title{font-size:clamp(1.7rem,7vw,2.2rem)}
+    footer{padding-bottom:90px} /* keep the last line clear of the floating buttons */
+    .info-item i{width:40px;height:40px}
     .cards,.steps,.awards-list,form{grid-template-columns:1fr}
     .cards,.steps{gap:14px}
     .hero-stats{gap:24px;margin-top:28px}
@@ -306,8 +362,9 @@
     .review{flex-basis:100%;padding:22px 20px}
     .slider-btn{width:40px;height:40px}
     .reviews-head{margin-bottom:20px}
-    .badge.b1{left:-20px;top:20%}
-    .badge.b2{right:-20px;bottom:15%}
+    .badge.b1{left:-8px;top:20%}
+    .badge.b2{right:-8px;bottom:15%}
+    .portrait-wrap{max-width:320px}
   }
 
   /* Small phones */
@@ -324,10 +381,25 @@
     .section-title{font-size:1.7rem}
     .info-item{gap:8px}
     .appt-grid{padding:16px 12px}
-    .logo{font-size:1.2rem}
+    .logo{font-size:1.45rem}
     .portrait{border-radius:160px 160px var(--radius) var(--radius)}
-    .badge.b1{left:-15px;font-size:.65rem;top:18%}
-    .badge.b2{right:-15px;font-size:.65rem;bottom:12%}
+    .badge.b1{left:-4px;font-size:.65rem;top:18%}
+    .badge.b2{right:-4px;font-size:.65rem;bottom:12%}
+    .hero-actions{width:100%}
+    .btn{padding:12px 18px}
+    .qual{flex-direction:column;gap:4px}
+  }
+
+  /* Very small phones (iPhone SE 1st gen, Galaxy Fold folded) */
+  @media (max-width:340px){
+    .container{width:92%}
+    .hero h1{font-size:1.9rem}
+    .logo{font-size:1.3rem}
+    .stat b{font-size:1.35rem}
+    .stat small{font-size:.66rem}
+    .badge{display:none}
+    .card .ico{width:48px;height:48px;font-size:1.3rem}
+    .card h3{font-size:1.35rem}
   }
 
   /* Phones in landscape */
@@ -335,6 +407,14 @@
     header{position:relative}
     .hero{padding:40px 0}
     .portrait-wrap{max-width:260px}
+    section[id]{scroll-margin-top:0}
+    .nav-links.open{max-height:calc(100vh - 66px)}
+  }
+
+  /* Respect users who turn off animations */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none}
   }
 
 </style>
@@ -371,8 +451,8 @@
         <a href="#services" class="btn btn-ghost">Explore Services</a>
       </div>
       <div class="hero-stats">
-        <div class="stat"><b data-count="15">15+</b><small>Years of practice</small></div>
-        <div class="stat"><b data-count="5000">5,000+</b><small>Safe deliveries</small></div>
+        <div class="stat"><b data-count="12">12+</b><small>Years of practice</small></div>
+        <div class="stat"><b data-count="500">500+</b><small>Safe deliveries</small></div>
         <div class="stat"><b data-count="2000">2,000+</b><small>Laparoscopic surgeries</small></div>
       </div>
     </div>
@@ -461,7 +541,19 @@
       <div class="award reveal">🏅<b>FOGSI</b><small>Life Member</small></div>
       <div class="award reveal">🎓<b>RCOG</b><small>Fellow</small></div>
       <div class="award reveal">🏥<b>City Women's Hospital</b><small>Senior Consultant</small></div>
-      <div class="award reveal">📚<b>Published Researcher</b><small>Peer-reviewed journals</small></div>
+      <!-- ===== AWARD VIDEO — PASTE YOUR LINK HERE =====
+           Put the video link inside data-video="...", either:
+             • a YouTube link:  https://www.youtube.com/watch?v=XXXX  or  https://youtu.be/XXXX  or  a YouTube Shorts link
+             • or a video file kept in this folder:  award-video.mp4
+           Start time goes in data-start="..."  e.g. "1:03" -->
+      <button type="button" class="award award-video reveal" id="awardVideoBtn"
+              data-video="https://www.youtube.com/watch?v=ccqJTNJFtt4"
+              data-start="1:03"
+              aria-label="Watch award video: Published Researcher, Suman TV Doctor Awards">
+        📚<b>Suman TV Doctor Awards</b><small>Excellence in Gynecology & Obstetrics</small>
+        <span class="watch"><span class="play-dot">▶</span> Watch award video</span>
+      </button>
+      <!-- ===== END AWARD VIDEO ===== -->
     </div>
   </div>
 </section>
@@ -583,6 +675,15 @@
   </div>
 </footer>
 
+<!-- Award video pop-up -->
+<div class="video-modal" id="videoModal" hidden role="dialog" aria-modal="true" aria-label="Award video">
+  <div class="video-box">
+    <button type="button" class="video-close" id="videoClose" aria-label="Close video">✕</button>
+    <div class="video-frame" id="videoFrame"></div>
+    <p class="video-caption">Dr. Devi Giduthuri — Suman TV Doctor Awards</p>
+  </div>
+</div>
+
 <!-- Floating buttons -->
 <div class="fab">
   <button class="fab-top" id="toTop" aria-label="Back to top">↑</button>
@@ -666,6 +767,46 @@
   });
 
   document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Award video pop-up (YouTube link, YouTube Shorts, or a local .mp4 file)
+  (() => {
+    const btn = document.getElementById('awardVideoBtn'), modal = document.getElementById('videoModal');
+    const frame = document.getElementById('videoFrame'), closeBtn = document.getElementById('videoClose');
+    const ytId = url => {
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+      return m ? m[1] : null;
+    };
+    function open() {
+      const src = (btn.dataset.video || '').trim(), id = ytId(src);
+      // start time: "1:03" (min:sec), "1:02:30" (h:min:sec) or plain seconds "63"
+      const start = (btn.dataset.start || '0').split(':').reduce((t, n) => t * 60 + (parseInt(n, 10) || 0), 0);
+      frame.className = 'video-frame' + (/\/shorts\//.test(src) ? ' vertical' : '');
+      const isWeb = /^https?:$/.test(location.protocol);
+      if (id && !isWeb) {
+        // Opened as a local file (file://): YouTube refuses to play embeds without a website
+        // address ("Error 153"), so open the video on YouTube itself at the start time instead.
+        window.open(`https://www.youtube.com/watch?v=${id}&t=${start}s`, '_blank', 'noopener');
+        return;
+      }
+      if (id) {
+        const origin = encodeURIComponent(location.origin);
+        frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1&start=${start}&origin=${origin}" title="Award video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+      } else if (/\.(mp4|webm|mov)(\?|$)/i.test(src)) {
+        frame.innerHTML = `<video src="${src}#t=${start}" controls autoplay playsinline></video>`;
+      } else {
+        frame.innerHTML = '<div class="video-missing">Award video coming soon.</div>';
+      }
+      modal.hidden = false; document.body.classList.add('no-scroll'); closeBtn.focus();
+    }
+    function close() {
+      modal.hidden = true; frame.innerHTML = ''; // removing the player stops playback
+      document.body.classList.remove('no-scroll'); btn.focus();
+    }
+    btn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
+  })();
 
   // Hero heading typewriter
   (() => {

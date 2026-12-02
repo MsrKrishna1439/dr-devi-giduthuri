@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mobile Emulator</title>
+<style>
+  :root{--bg:#0f172a;--panel:#1e293b;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;--accent:#1e6fd9}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar h1{font-size:1rem;font-weight:600;margin-right:8px}
+  select,input,button{font:inherit;font-size:.85rem;color:var(--text);background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+  input[type=text]{min-width:220px;flex:1}
+  button{cursor:pointer}
+  button:hover,button.on{background:var(--accent);border-color:var(--accent)}
+  label{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .stage{flex:1;display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start;padding:32px 16px}
+  .device{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .meta{font-size:.8rem;color:var(--muted)}
+  .frame{background:#000;border-radius:var(--r);padding:var(--b);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 2px #475569 inset;position:relative;transform-origin:top center}
+  .frame .notch{position:absolute;top:calc(var(--b) + 8px);left:50%;transform:translateX(-50%);width:110px;height:28px;background:#000;border-radius:20px;z-index:2;pointer-events:none}
+  .frame.land .notch{top:50%;left:calc(var(--b) + 8px);transform:translateY(-50%);width:28px;height:110px}
+  .frame.nonotch .notch{display:none}
+  .screen{display:block;border:0;background:#fff;border-radius:calc(var(--r) - var(--b))}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>📱 Mobile Emulator</h1>
+  <input type="text" id="url" value="Dr.DeviGiduthuri.html" title="Page to preview (relative path or full URL)" />
+  <select id="device"></select>
+  <button id="rotate" title="Rotate">⟳ Rotate</button>
+  <button id="all" title="Show all devices side by side">Compare all</button>
+  <label>Zoom <input type="range" id="zoom" min="40" max="120" value="100" /></label>
+  <button id="reload" title="Reload">↻ Reload</button>
+</div>
+<div class="stage" id="stage"></div>
+
+<script>
+const DEVICES = [
+  {name:"iPhone SE",          w:375, h:667, notch:false},
+  {name:"iPhone 15 Pro",      w:393, h:852, notch:true},
+  {name:"iPhone 15 Pro Max",  w:430, h:932, notch:true},
+  {name:"Samsung Galaxy S23", w:360, h:780, notch:false},
+  {name:"Google Pixel 8",     w:412, h:915, notch:false},
+  {name:"Galaxy Fold (folded)",w:280,h:653, notch:false},
+  {name:"iPad Mini",          w:768, h:1024,notch:false, tablet:true},
+  {name:"iPad Air",           w:820, h:1180,notch:false, tablet:true},
+];
+const $ = id => document.getElementById(id);
+const stage=$("stage"), sel=$("device");
+let landscape=false, compare=false;
+
+DEVICES.forEach((d,i)=>sel.add(new Option(`${d.name} (${d.w}×${d.h})`, i)));
+sel.value = 1;
+
+function frameFor(d){
+  const w = landscape ? d.h : d.w, h = landscape ? d.w : d.h;
+  const wrap = document.createElement("div"); wrap.className="device";
+  const f = document.createElement("div");
+  f.className = "frame" + (landscape?" land":"") + (d.notch?"":" nonotch");
+  f.style.setProperty("--b", d.tablet?"18px":"12px");
+  f.style.setProperty("--r", d.tablet?"32px":"46px");
+  f.innerHTML = '<div class="notch"></div>';
+  const ifr = document.createElement("iframe");
+  ifr.className="screen"; ifr.width=w; ifr.height=h; ifr.src=$("url").value;
+  f.appendChild(ifr);
+  const z = $("zoom").value/100;
+  f.style.transform = `scale(${z})`;
+  // keep layout space consistent with scaled size
+  const b = d.tablet?36:24;
+  wrap.style.width = (w+b)*z+"px"; wrap.style.height = (h+b)*z+30+"px";
+  const m = document.createElement("div"); m.className="meta";
+  m.textContent = `${d.name} — ${w}×${h}`;
+  wrap.append(m, f);
+  return wrap;
+}
+function render(){
+  stage.innerHTML="";
+  (compare ? DEVICES : [DEVICES[sel.value]]).forEach(d=>stage.appendChild(frameFor(d)));
+}
+sel.onchange = render;
+$("zoom").oninput = render;
+$("reload").onclick = render;
+$("url").onchange = render;
+$("rotate").onclick = e=>{landscape=!landscape; e.target.classList.toggle("on",landscape); render();};
+$("all").onclick = e=>{compare=!compare; e.target.classList.toggle("on",compare); if(compare) $("zoom").value=60; render();};
+render();
+</script>
+</body>
+</html>

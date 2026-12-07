@@ -231,7 +231,7 @@
   .portrait{z-index:1;transition:transform .25s ease-out;will-change:transform}
   .badge{z-index:2;animation:float 5s ease-in-out infinite}
   .badge.b2{animation-delay:-2.5s}
-  @keyframes float{50%{transform:translateY(-10px)}}
+  @keyframes float{50%{translate:0 -10px}}
 
   /* Cards: mouse-follow spotlight, gradient border, icon pop */
   .card,.step,.review{position:relative;overflow:hidden}
@@ -362,8 +362,8 @@
     .review{flex-basis:100%;padding:22px 20px}
     .slider-btn{width:40px;height:40px}
     .reviews-head{margin-bottom:20px}
-    .badge.b1{left:8px;top:18%}
-    .badge.b2{right:8px;bottom:12%}
+    .badge.b1{left:0;top:18%;transform:translateX(-50%)}
+    .badge.b2{right:0;bottom:12%;transform:translateX(50%)}
     .portrait-wrap{max-width:320px}
   }
 
@@ -383,8 +383,8 @@
     .appt-grid{padding:16px 12px}
     .logo{font-size:1.45rem}
     .portrait{border-radius:160px 160px var(--radius) var(--radius)}
-    .badge.b1{left:4px;font-size:.65rem;top:16%}
-    .badge.b2{right:4px;font-size:.65rem;bottom:10%}
+    .badge.b1{left:0;font-size:.65rem;top:16%;transform:translateX(-50%)}
+    .badge.b2{right:0;font-size:.65rem;bottom:10%;transform:translateX(50%)}
     .hero-actions{width:100%}
     .btn{padding:12px 18px}
     .qual{flex-direction:column;gap:4px}

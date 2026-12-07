@@ -545,10 +545,10 @@
            Put the video link inside data-video="...", either:
              • a YouTube link:  https://www.youtube.com/watch?v=XXXX  or  https://youtu.be/XXXX  or  a YouTube Shorts link
              • or a video file kept in this folder:  award-video.mp4
-           Start time goes in data-start="..."  e.g. "1:02" -->
+           Start time goes in data-start="..."  e.g. "1:02.500" -->
       <button type="button" class="award award-video reveal" id="awardVideoBtn"
               data-video="https://www.youtube.com/watch?v=ccqJTNJFtt4"
-              data-start="1:02"
+              data-start="1:02.500"
               aria-label="Watch award video: Published Researcher, Suman TV Doctor Awards">
         📚<b>Suman TV Doctor Awards</b><small>Excellence in Gynecology & Obstetrics</small>
         <span class="watch"><span class="play-dot">▶</span> Watch award video</span>
@@ -778,8 +778,8 @@
     };
     function open() {
       const src = (btn.dataset.video || '').trim(), id = ytId(src);
-      // start time: "1:03" (min:sec), "1:02:30" (h:min:sec) or plain seconds "63"
-      const start = (btn.dataset.start || '0').split(':').reduce((t, n) => t * 60 + (parseInt(n, 10) || 0), 0);
+      // start time: "1:03.500" (min:sec.milliseconds), "1:02:30.250" (h:min:sec.milliseconds) or plain seconds "63.250"
+      const start = Number(((btn.dataset.start || '0').split(':').reduce((t, n) => t * 60 + (parseFloat(n) || 0), 0)).toFixed(3));
       frame.className = 'video-frame' + (/\/shorts\//.test(src) ? ' vertical' : '');
       const isWeb = /^https?:$/.test(location.protocol);
       if (id && !isWeb) {
